@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import avatar, token with context %}
+{% block content %}
+<h1>投稿を編集</h1>
+<form class="card composer" method="post">
+  {{ token() }}{{ avatar() }}
+  <div class="inside">
+    <textarea name="body" aria-label="投稿の本文" rows="4" required>{{ draft }}</textarea>
+    {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+    <div class="actions"><a href="{{ url_for('home') }}">戻る</a><output></output><button class="primary">保存する</button></div>
+  </div>
+</form>
+{% endblock %}

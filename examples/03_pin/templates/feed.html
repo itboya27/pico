@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import avatar, token with context %}
+{% block content %}
+<form class="card composer" method="post" action="{{ url_for('create') }}">
+  {{ token() }}{{ avatar() }}
+  <div class="inside">
+    <textarea name="body" aria-label="投稿の本文" placeholder="いま、何を考えてる？" rows="2" required>{{ draft }}</textarea>
+    {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+    <div class="actions"><output></output><button class="primary">投稿する</button></div>
+  </div>
+</form>
+<h1>タイムライン <small>{{ posts|length }}件</small></h1>
+<section class="card">
+{% for post in posts %}
+<article>
+  {{ avatar() }}
+  <div class="inside">
+    <div class="author"><strong>ITぼーやだからさ</strong><span>@it_boya</span><time>{{ post.created_at.strftime('%m月%d日 %H:%M') }}</time></div>
+    <p class="body">{{ post.body }}</p>
+    <div class="tools">
+      <!-- C ここにボタンを追加 -->
+      <form method="post" action="{{ url_for('like', post_id=post.id) }}">
+        {{ token() }}
+        <button class="heart" aria-pressed="{{ 'true' if post.liked else 'false' }}">
+          <span>{{ '♥' if post.liked else '♡' }}</span>
+          {{ 'いいね済み' if post.liked else 'いいね' }}
+        </button>
+      </form>
+      {% if not memory %}
+      <form method="post" action="{{ url_for('pin', post_id=post.id) }}">
+        {{ token() }}
+        <button class="pin" aria-pressed="{{ 'true' if post.pinned else 'false' }}">
+          {{ '固定を解除' if post.pinned else '上に固定' }}
+        </button>
+      </form>
+      <a class="edit" href="{{ url_for('edit', post_id=post.id) }}">編集</a>
+      <form method="post" action="{{ url_for('delete', post_id=post.id) }}" onsubmit="return confirm('この投稿を削除しますか？')">
+        {{ token() }}<button>削除</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+</article>
+{% else %}
+<p class="empty">最初のひとことを投稿してみましょう。</p>
+{% endfor %}
+</section>
+{% endblock %}

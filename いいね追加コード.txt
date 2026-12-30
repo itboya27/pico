@@ -1,0 +1,25 @@
+
+各見出しの下にあるコードだけをコピーします。Pythonの行頭の空白は残してください。
+
+■ # A ここに列を追加（app.py）
+
+    liked = db.Column(db.Boolean, nullable=True)
+
+■ # B ここに処理を追加（app.py）
+
+@app.post("/posts/<int:post_id>/like")
+def like(post_id):
+    post = db.get_or_404(Post, post_id)
+    post.liked = not post.liked
+    db.session.commit()
+    return redirect(url_for("home"))
+
+■ <!-- C ここにボタンを追加 -->（templates/feed.html）
+
+      <form method="post" action="{{ url_for('like', post_id=post.id) }}">
+        {{ token() }}
+        <button class="heart" aria-pressed="{{ 'true' if post.liked else 'false' }}">
+          <span>{{ '♥' if post.liked else '♡' }}</span>
+          {{ 'いいね済み' if post.liked else 'いいね' }}
+        </button>
+      </form>
